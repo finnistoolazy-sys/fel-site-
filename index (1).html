@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #efeadc;
+    --paper-line: #ddd3ba;
+    --ink: #262019;
+    --ink-soft: #766c5c;
+    --indigo: #3b4a6b;   /* Fel's color */
+    --moss: #5f6f45;     /* You color */
+    --ochre: #c98a2c;    /* signature accent */
+    --card: #f7f3e8;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    height: 100dvh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Literata', serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 2.1em;
+    background-position: 0 7.4em;
+    overscroll-behavior-y: contain;
+  }
+
+  .page {
+    max-width: 620px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px;
+  }
+
+  header {
+    padding: 34px 4px 18px 4px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+
+  .wordmark {
+    font-family: 'Special Elite', monospace;
+    font-size: 2.4rem;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .wordmark .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ochre);
+    display: inline-block;
+    transform: translateY(-6px);
+  }
+
+  .tagline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  #log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 4px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .empty {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 40px 6px;
+    line-height: 1.7;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 14px;
+    animation: rise 220ms ease-out;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    text-align: right;
+    padding-top: 3px;
+    line-height: 1.5;
+  }
+
+  .entry.you .tag { color: var(--moss); }
+  .entry.fel .tag { color: var(--indigo); }
+
+  .entry .tag .who {
+    display: block;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .bubble {
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-left: 3px solid transparent;
+    padding: 10px 14px;
+    font-size: 1.02rem;
+    line-height: 1.55;
+    border-radius: 3px;
+  }
+
+  .entry.you .bubble { border-left-color: var(--moss); }
+  .entry.fel .bubble { border-left-color: var(--indigo); }
+
+  .bubble .sources {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--paper-line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .bubble .sources a {
+    color: var(--indigo);
+    text-decoration: none;
+  }
+
+  .bubble .sources a:hover { text-decoration: underline; }
+
+  .bubble.thinking { color: var(--ink-soft); font-style: italic; }
+
+  #composer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--paper-line);
+    padding: 14px 4px calc(16px + env(safe-area-inset-bottom)) 4px;
+    background: var(--paper);
+    position: sticky;
+    bottom: 0;
+  }
+
+  #composer input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink-soft);
+    font-family: 'Literata', serif;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 10px 2px;
+    outline: none;
+    min-width: 0;
+  }
+
+  #composer input::placeholder { color: #a89e8b; font-style: italic; }
+  #composer input:focus { border-bottom: 1px solid var(--indigo); }
+
+  #composer button {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 13px 16px;
+    min-height: 44px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 150ms ease;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+
+  #composer button:hover { background: var(--indigo); }
+
+  #log::-webkit-scrollbar { width: 8px; }
+  #log::-webkit-scrollbar-thumb { background: var(--paper-line); border-radius: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entry { animation: none; }
+  }
+
+  @media (max-width: 480px) {
+    .page { padding: 0 14px; }
+
+    header { padding: 22px 2px 14px 2px; }
+
+    .wordmark { font-size: 1.9rem; }
+    .wordmark .dot { width: 8px; height: 8px; transform: translateY(-4px); }
+
+    .tagline { font-size: 0.72rem; }
+
+    #log { padding: 16px 0 8px 0; gap: 16px; }
+
+    .entry {
+      grid-template-columns: 46px 1fr;
+      gap: 8px;
+    }
+
+    .entry .tag { font-size: 0.62rem; }
+
+    .bubble { font-size: 0.98rem; padding: 9px 12px; }
+
+    #composer { gap: 8px; padding-top: 12px; }
+    #composer button { padding: 13px 14px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="wordmark">FEL<span class="dot"></span></div>
+    <div class="tagline">a small offline mind, kept in a notebook</div>
+  </header>
+
+  <div id="log">
+    <div class="empty">This notebook is empty.<br>Say hello, ask for the time, or teach it something new with <em>learn question = answer</em>.</div>
+  </div>
+
+  <div id="composer">
+    <input id="input" type="text" placeholder="Write here…" autocomplete="off" />
+    <button type="button" id="sendBtn">SEND</button>
+  </div>
+</div>
+
+<script>
+  const log = document.getElementById('log');
+  const input = document.getElementById('input');
+
+  const PANTRY_ID = "0b53fadd-5751-42b2-b5b5-a9f3a631d7b1";
+  const BASKET_NAME = "fel-memory";
+  const PANTRY_URL = `https://getpantry.cloud/apiv1/pantry/${PANTRY_ID}/basket/${BASKET_NAME}`;
+
+  let entryCount = 0;
+  let memory = {};
+
+  async function loadMemory() {
+    try {
+      const res = await fetch(PANTRY_URL);
+      if (res.ok) {
+        const data = await res.json();
+        memory = (data && typeof data === 'object') ? data : {};
+      }
+      // if the basket doesn't exist yet, that's fine - we start empty
+      // and it gets created the first time something is saved.
+    } catch (e) {
+      console.warn('Could not reach shared memory right now.', e);
+    }
+  }
+
+  function saveMemory() {
+    fetch(PANTRY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(memory)
+    }).catch((e) => console.warn('Could not save to shared memory.', e));
+  }
+
+  function pad(n) { return n.toString().padStart(2, '0'); }
+
+  function timeString() {
+    const d = new Date();
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function dateString() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  function tryCalculate(expr) {
+    if (!expr) return null;
+    if (!/^[0-9.+\-*/() ]+$/.test(expr)) return null;
+
+    const tokens = expr.match(/\d+\.?\d*|\.\d+|[()+\-*/]/g);
+    if (!tokens || tokens.length === 0) return null;
+
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const consume = () => tokens[pos++];
+
+    function parseExpr() {
+      let value = parseTerm();
+      while (peek() === '+' || peek() === '-') {
+        const op = consume();
+        const rhs = parseTerm();
+        value = op === '+' ? value + rhs : value - rhs;
+      }
+      return value;
+    }
+
+    function parseTerm() {
+      let value = parseFactor();
+      while (peek() === '*' || peek() === '/') {
+        const op = consume();
+        const rhs = parseFactor();
+        value = op === '*' ? value * rhs : value / rhs;
+      }
+      return value;
+    }
+
+    function parseFactor() {
+      if (peek() === '-') { consume(); return -parseFactor(); }
+      if (peek() === '+') { consume(); return parseFactor(); }
+      if (peek() === '(') {
+        consume();
+        const value = parseExpr();
+        if (peek() === ')') consume();
+        else throw new Error('mismatched parens');
+        return value;
+      }
+      const token = consume();
+      const num = parseFloat(token);
+      if (token === undefined || isNaN(num)) throw new Error('bad token');
+      return num;
+    }
+
+    try {
+      const result = parseExpr();
+      if (pos !== tokens.length) return null;
+      if (typeof result === 'number' && isFinite(result)) return result;
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getLocalResponse(raw) {
+    const text = raw.trim();
+    const lower = text.toLowerCase();
+
+    if (['hi', 'hello', 'hey'].includes(lower)) {
+      const greetings = ['Hello!', 'Hi there!', 'Nice to see you!'];
+      return greetings[Math.floor(Math.random() * greetings.length)];
+    }
+
+    if (lower.includes('time')) return timeString();
+    if (lower.includes('date')) return dateString();
+
+    if (lower.startsWith('remember ')) {
+      memory.note = text.slice(9);
+      saveMemory();
+      return "I'll remember that.";
+    }
+
+    if (lower.includes('what do you remember')) {
+      return memory.note || "I don't remember anything yet.";
+    }
+
+    if (lower.startsWith('learn ')) {
+      const rest = text.slice(6);
+      const idx = rest.indexOf('=');
+      if (idx === -1) return 'Use: learn question = answer';
+      const question = rest.slice(0, idx).trim().toLowerCase();
+      const answer = rest.slice(idx + 1).trim();
+      if (!question || !answer) return 'Use: learn question = answer';
+      memory[question] = answer;
+      saveMemory();
+      return 'Learned!';
+    }
+
+    if (Object.prototype.hasOwnProperty.call(memory, lower)) {
+      return memory[lower];
+    }
+
+    const calc = tryCalculate(text);
+    if (calc !== null) return String(calc);
+
+    return null; // nothing local matched - let the caller reach out to the web
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  async function fetchWebAnswer(query) {
+    const res = await fetch('/.netlify/functions/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'The web lookup failed.');
+    }
+    return data;
+  }
+
+  function addEntry(who, text) {
+    const empty = log.querySelector('.empty');
+    if (empty) empty.remove();
+
+    entryCount += 1;
+    const wrapper = document.createElement('div');
+    wrapper.className = `entry ${who === 'YOU' ? 'you' : 'fel'}`;
+
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.innerHTML = `<span class="who">${who}</span>No. ${String(entryCount).padStart(3, '0')}<br>${timeString()}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    wrapper.appendChild(tag);
+    wrapper.appendChild(bubble);
+    log.appendChild(wrapper);
+    log.scrollTop = log.scrollHeight;
+
+    return bubble;
+  }
+
+  function renderSources(bubble, sources) {
+    if (!sources || !sources.length) return;
+    const box = document.createElement('div');
+    box.className = 'sources';
+    box.innerHTML = 'Sources: ' + sources
+      .slice(0, 5)
+      .map((s) => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`)
+      .join(' &middot; ');
+    bubble.appendChild(box);
+  }
+
+  async function sendMessage() {
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = '';
+    addEntry('YOU', val);
+
+    const local = getLocalResponse(val);
+    if (local !== null) {
+      setTimeout(() => addEntry('FEL', local), 150);
+      input.focus();
+      return;
+    }
+
+    const bubble = addEntry('FEL', 'Searching the web…');
+    bubble.classList.add('thinking');
+
+    try {
+      const data = await fetchWebAnswer(val);
+      bubble.classList.remove('thinking');
+      bubble.textContent = data.text || "I couldn't find anything on that.";
+      renderSources(bubble, data.sources);
+    } catch (err) {
+      bubble.classList.remove('thinking');
+      bubble.textContent = err.message || "Couldn't reach the web right now.";
+    }
+
+    log.scrollTop = log.scrollHeight;
+    input.focus();
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  input.disabled = true;
+  input.placeholder = 'Loading shared memory…';
+  document.getElementById('sendBtn').disabled = true;
+
+  loadMemory().then(() => {
+    input.disabled = false;
+    input.placeholder = 'Write here…';
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  });
+</script>
+
+</body>
+</html>
